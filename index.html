@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>찐부산 노포 탐지기 - 홍보성 리뷰 제로 로컬 맛집 가이드</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Jua & Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #F4EBD9;
+            color: #1E293B;
+        }
+        .font-title {
+            font-family: 'Jua', sans-serif;
+        }
+        .card-hover {
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+        }
+        /* 가로 스크롤바 숨김 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between pb-12">
+
+    <!-- 상단 헤더 -->
+    <header class="bg-[#005F73] text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <span class="text-2xl sm:text-3xl">🧭</span>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-title text-xl sm:text-2xl tracking-wide leading-tight">찐부산 노포 탐지기</h1>
+                        <span class="bg-[#FF6B35] text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">실방문 검증</span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-[#94D2BD] font-medium">광고 리뷰를 걷어낸 진짜 손님 반응 & 재방문율 지도</p>
+                </div>
+            </div>
+            <button id="openAnalyzerBtn" class="bg-[#FF6B35] hover:bg-[#E8501A] active:scale-95 text-white font-title text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-md transition cursor-pointer shrink-0">
+                🔍 리뷰 광고 판독기
+            </button>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 -->
+    <main class="max-w-3xl w-full mx-auto px-4 pt-5 space-y-5 flex-1">
+
+        <!-- 1. 광고성 리뷰 차단 요약 배너 & 검색창 -->
+        <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border-2 border-[#00A8E8]/30 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-[#005F73]/5 p-3 rounded-2xl border border-[#005F73]/15">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#005F73]">
+                    <span class="text-[11px] font-extrabold text-[#00A8E8] bg-white px-2.5 py-1 rounded-full shadow-xs">
+                        부산 16개 구·군 40곳 수록
+                    </span>
+            </div>
+
+            <!-- 검색 입력창 -->
+            <div class="relative">
+                <input id="searchInput" type="text" placeholder="구·군, 동네, 메뉴 검색 (예: 중구, 해운대구, 기장군, 국밥, 밀면, 횟집)"
+                    class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-[#00A8E8] focus:bg-white outline-none text-sm sm:text-base font-medium transition">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg">🔎</span>
+            </div>
+
+            <!-- 부산 16개 구·군별 필터 탭 -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="text-[11px] font-extrabold text-slate-400">📍 부산광역시 구·군 빠른 선택</div>
+                    <button type="button" id="toggleAllAreasBtn" class="text-[11px] font-extrabold text-[#005F73] hover:text-[#FF6B35] bg-slate-100 px-2.5 py-1 rounded-lg cursor-pointer transition">
+                        ▾ 16개 구·군 한눈에 보기
+                    </button>
+                </div>
+
+                <!-- 1단: 권역별 빠른 선택 칩 + 구·군 직접 선택 드롭다운 -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div id="regionQuickBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                        <!-- JS 동적 생성 -->
+                    </div>
+                    <select id="areaSelectDropdown" class="bg-slate-50 border border-slate-200 text-xs font-extrabold text-[#005F73] px-3 py-1.5 rounded-xl outline-none cursor-pointer">
+                        <!-- JS 동적 생성 -->
+                    </select>
+                </div>
+
+                <!-- 2단: 펼쳐보기 16개 구·군 콤팩트 그리드 -->
+                <div id="areaFilterBar" class="hidden grid grid-cols-4 sm:grid-cols-6 gap-1.5 pt-1">
+                    <!-- JS 동적 생성 -->
+                </div>
+            </div>
+
+            <!-- 1인 식사 예산 필터 -->
+            <div class="pt-1 border-t border-slate-100 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="text-[11px] font-extrabold text-slate-400">💰 1인 식사 예산 선택</div>
+                    <span id="budgetStatusLabel" class="text-[11px] font-extrabold text-[#FF6B35]">제한 없음</span>
+                </div>
+                <div id="budgetFilterBar" class="flex flex-wrap gap-1.5">
+                    <!-- JS 동적 생성 -->
+                </div>
+            </div>
+
+            <!-- 로컬 검증 시그널 토글 필터 -->
+            <div class="pt-1 border-t border-slate-100">
+                <div class="text-[11px] font-extrabold text-slate-400 mb-2">✨ 손님 반응 & 방문 시그널 (중복 선택 가능)</div>
+                <div id="signalFilterBar" class="flex flex-wrap gap-1.5">
+                    <!-- JS 동적 생성 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 정렬 및 결과 카운트 바 -->
+        <div class="flex items-center justify-between px-1">
+            <p class="text-sm font-bold text-[#005F73]">
+                검색된 부산 맛집 <span id="resultCount" class="text-[#FF6B35] font-title text-lg">0</span>곳
+            </p>
+            <div class="flex items-center gap-2">
+                <!-- 리스트 / 부산 지도 전환 토글 -->
+                <div class="bg-white border border-slate-200 p-1 rounded-xl flex items-center shadow-xs">
+                    <button type="button" id="viewListBtn" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[#005F73] text-white cursor-pointer transition">
+                        📋 리스트
+                    </button>
+                    <button type="button" id="viewMapBtn" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-[#005F73] cursor-pointer transition">
+                        🗺️ 부산 지도
+                    </button>
+                </div>
+                <select id="sortSelect" class="bg-white border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 px-3 py-1.5 rounded-xl shadow-xs outline-none cursor-pointer">
+                    <option value="revisit">영수증 재방문율 높은순</option>
+                    <option value="reaction">손님 반응(추천수) 많은순</option>
+                    <option value="years">노포 업력 오래된순</option>
+                    <option value="price">가성비(가격 낮은순)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 2-1. 인터랙티브 부산 권역별 노포 지도 뷰 -->
+        <section id="busanMapSection" class="hidden bg-white rounded-3xl p-4 sm:p-5 shadow-md border-2 border-[#00A8E8]/40 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-title text-lg sm:text-xl text-[#005F73]">🗺️ 한눈에 보는 부산 찐로컬 노포 지도</h2>
+                    <p class="text-xs text-slate-500">지도 위 핀(마커)을 누르면 골목 위치, 지하철역 안내, 길찾기를 바로 확인할 수 있어요!</p>
+                </div>
+                <span class="text-[11px] font-bold bg-[#F4EBD9] text-[#005F73] px-3 py-1 rounded-full">
+                    핀 클릭 → 상세 약도 & 길찾기
+                </span>
+            </div>
+
+            <!-- 부산 해안선·지하철 권역 SVG 인터랙티브 지도 -->
+            <div class="relative w-full aspect-[16/11] sm:aspect-[16/9] rounded-2xl overflow-hidden border-2 border-[#005F73]/20 bg-[#D8F3FF] select-none">
+                <svg viewBox="0 0 800 480" class="w-full h-full block">
+                    <!-- 부산 앞바다 (남해·동해) -->
+                    <rect x="0" y="0" width="800" height="480" fill="#CBEFFF" />
+                    <!-- 바다 물결 장식 -->
+                    <path d="M520 380 Q560 370 600 380 T680 380" fill="none" stroke="#89D6FB" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M120 420 Q160 410 200 420 T280 420" fill="none" stroke="#89D6FB" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M630 290 Q670 280 710 290" fill="none" stroke="#89D6FB" stroke-width="3" stroke-linecap="round"/>
+
+                    <!-- 부산 본토 지형 (북구·동래·서면·초량·남포·광안리·해운대) -->
+                    <path d="M0,0 L800,0 L800,195 Q735,215 690,235 Q640,255 615,240 Q580,220 545,255 Q510,295 470,285 Q435,275 415,310 Q385,355 335,365 Q295,375 275,345 Q245,320 215,355 Q175,395 120,380 L0,350 Z"
+                          fill="#F7F1E3" stroke="#C8B99E" stroke-width="3"/>
+
+                    <!-- 영도 섬 지형 -->
+                    <path d="M315,388 Q365,375 398,402 Q415,432 385,456 Q342,465 312,438 Q295,412 315,388 Z"
+                          fill="#F7F1E3" stroke="#C8B99E" stroke-width="3"/>
+
+                    <!-- 영도대교·부산항대교 연결선 -->
+                    <line x1="330" y1="364" x2="340" y2="386" stroke="#FF6B35" stroke-width="4" stroke-dasharray="4 3"/>
+                    <!-- 광안대교 표시 -->
+                    <path d="M565,248 Q610,275 655,246" fill="none" stroke="#00A8E8" stroke-width="4" stroke-dasharray="6 4"/>
+                    <text x="610" y="282" text-anchor="middle" font-size="11" font-weight="700" fill="#0077B6">광안대교</text>
+
+                    <!-- 부산 지하철 1·2호선 개념 노선 -->
+                    <path d="M510,55 L455,155 L395,240 L345,305 L310,355" fill="none" stroke="#F97316" stroke-width="3" stroke-opacity="0.45" stroke-dasharray="6 4"/>
+                    <path d="M230,210 L395,240 L565,235 L715,205" fill="none" stroke="#10B981" stroke-width="3" stroke-opacity="0.45" stroke-dasharray="6 4"/>
+
+                    <!-- 주요 권역 라벨 -->
+                    <g font-family="Noto Sans KR, sans-serif" font-weight="800" fill="#64748B" font-size="12">
+                        <text x="155" y="135" text-anchor="middle">북구 · 금정</text>
+                        <text x="135" y="255" text-anchor="middle">사상 · 강서 · 사하</text>
+                        <text x="495" y="78" text-anchor="middle">동래 · 연제</text>
+                        <text x="395" y="195" text-anchor="middle">서면 · 전포 · 부전</text>
+                        <text x="348" y="292" text-anchor="middle">초량 · 부산역</text>
+                        <text x="275" y="345" text-anchor="middle">남포 · 자갈치 · 서구</text>
+                        <text x="356" y="432" text-anchor="middle">영도</text>
+                        <text x="572" y="218" text-anchor="middle">광안 · 수영 · 남구</text>
+                        <text x="725" y="155" text-anchor="middle">해운대 · 기장</text>
+                    </g>
+                </svg>
+
+                <!-- 동적 맛집 핀 레이어 -->
+                <div id="mapPinsLayer" class="absolute inset-0"></div>
+            </div>
+
+            <!-- 선택된 핀 미리보기 바 -->
+            <div id="mapSelectedCard" class="bg-[#F4EBD9]/70 border border-[#005F73]/20 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="text-xs sm:text-sm text-[#005F73] font-bold">
+                    👆 지도 위의 맛집 핀을 선택하면 가까운 지하철역과 상세 길찾기 버튼을 보여드립니다!
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 로컬 맛집 리스트 카드 그리드 -->
+        <section id="restaurantGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- JS 동적 생성 -->
+        </section>
+
+        <!-- 검색 결과 없음 안내 -->
+        <div id="emptyState" class="hidden bg-white rounded-3xl p-10 text-center shadow-md space-y-3">
+            <div class="text-4xl">🧐</div>
+            <h3 class="font-title text-xl text-[#005F73]">조건에 딱 맞는 로컬 노포를 찾지 못했어요</h3>
+            <p class="text-xs sm:text-sm text-slate-500">필터 조건을 조금 줄이거나 다른 부산 동네를 선택해 보세요!</p>
+            <button id="resetFiltersBtn" class="bg-[#00A8E8] text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow cursor-pointer">
+                필터 초기화하기
+            </button>
+        </div>
+
+    </main>
+
+    <!-- 하단 푸터 -->
+    <footer class="max-w-3xl mx-auto px-4 pt-8 text-center text-xs font-bold text-[#005F73]/80 space-y-1">
+        <p>부산 지역 소셜벤처 프로젝트 · 홍보성 리뷰 없는 건강한 로컬 미식 생태계</p>
+        <p class="text-[11px] font-normal text-slate-500">본 웹앱은 AI 바이브코딩으로 제작되었습니다</p>
+    </footer>
+
+    <!-- 모달 1: 맛집 상세 정보 & 현지인 주문 꿀팁 카드 -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border-2 border-[#005F73]">
+            <div id="modalHeaderBg" class="bg-gradient-to-r from-[#005F73] to-[#00A8E8] p-5 text-white flex justify-between items-start">
+                <div>
+                    <span id="modalAreaBadge" class="inline-block bg-white/20 text-xs font-bold px-2.5 py-0.5 rounded-full mb-1.5">서면·전포</span>
+                    <h2 id="modalTitle" class="font-title text-2xl sm:text-3xl">식당 이름</h2>
+                    <p id="modalMenu" class="text-xs sm:text-sm text-[#94D2BD] font-bold mt-0.5">대표 메뉴 · 평균 가격</p>
+                </div>
+                <button id="closeDetailModal" class="bg-white/20 hover:bg-white/30 text-white font-bold px-3 py-1.5 rounded-xl text-sm cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+                <!-- 손님 반응 & 영수증 재방문율 요약 박스 -->
+                <div class="bg-[#F4EBD9]/70 p-4 rounded-2xl border border-[#FF6B35]/30 space-y-2.5">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-white p-3 rounded-xl border border-slate-100">
+                            <div class="text-[11px] font-extrabold text-slate-500">🔁 영수증 재방문율</div>
+                            <div id="modalRevisitRate" class="font-title text-2xl text-[#FF6B35] mt-0.5">78%</div>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-100">
+                            <div class="text-[11px] font-extrabold text-slate-500">👍 실방문 손님 반응</div>
+                            <div id="modalReactionSummary" class="font-title text-lg sm:text-xl text-[#005F73] mt-1">만족 96% (412명)</div>
+                        </div>
+                    </div>
+                    <div class="w-full h-2.5 bg-white rounded-full overflow-hidden">
+                        <div id="modalRevisitBar" class="h-full bg-[#FF6B35] rounded-full" style="width: 78%"></div>
+                    </div>
+                    <div id="modalReactionTags" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+                </div>
+
+                <!-- 검증 시그널 배지 -->
+                <div id="modalSignals" class="flex flex-wrap gap-1.5"></div>
+
+                <!-- 현지인 찐리뷰 요약 -->
+                <div class="space-y-1.5">
+                    <h4 class="font-title text-base text-[#005F73]">🗣️ 부산 현지인 한줄평</h4>
+                    <p id="modalReview" class="text-sm text-slate-700 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 leading-relaxed"></p>
+                </div>
+
+                <!-- 현지인 주문 꿀팁 -->
+                <div class="bg-[#00A8E8]/10 p-3.5 rounded-2xl border border-[#00A8E8]/30 space-y-1">
+                    <div class="text-xs font-extrabold text-[#005F73]">💡 이 집 200% 즐기는 로컬 주문 꿀팁</div>
+                    <p id="modalTip" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed"></p>
+                </div>
+
+                <!-- 관광객 길찾기 & 골목 약도 안내 박스 -->
+                <div class="bg-slate-50 p-4 rounded-2xl border-2 border-[#005F73]/20 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-[#005F73]">🧭 관광객 초행길 길찾기 안내</span>
+                        <span id="modalSubwayBadge" class="text-[11px] font-extrabold bg-[#FF6B35]/15 text-[#B3360B] px-2.5 py-0.5 rounded-full">
+                            🚇 지하철 도보 6분
+                        </span>
+                    </div>
+
+                    <!-- 시각적 미니 골목 약도 (SVG) -->
+                    <div class="w-full h-28 rounded-xl bg-[#EAF7FD] border border-slate-200 overflow-hidden relative">
+                        <svg viewBox="0 0 400 110" class="w-full h-full block">
+                            <!-- 도로 및 골목 -->
+                            <rect x="0" y="72" width="400" height="22" fill="#CBD5E1"/>
+                            <line x1="0" y1="83" x2="400" y2="83" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="8 6"/>
+                            <rect x="235" y="18" width="18" height="60" fill="#E2E8F0"/>
+                            <!-- 이동 경로 점선 -->
+                            <path d="M68,75 L244,75 L244,34" fill="none" stroke="#FF6B35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+                            <!-- 출발지: 지하철역/랜드마크 -->
+                            <circle cx="68" cy="75" r="11" fill="#005F73"/>
+                            <text x="68" y="79" text-anchor="middle" font-size="11" fill="white">🚇</text>
+                            <text id="svgStationLabel" x="68" y="56" text-anchor="middle" font-size="10" font-weight="800" fill="#005F73">부산역 7번 출구</text>
+                            <!-- 도착지: 노포 맛집 -->
+                            <circle cx="244" cy="28" r="13" fill="#FF6B35"/>
+                            <text x="244" y="32" text-anchor="middle" font-size="12" fill="white">📍</text>
+                            <text id="svgSpotLabel" x="315" y="32" text-anchor="start" font-size="11" font-weight="800" fill="#B3360B">노포 도착!</text>
+                            <text id="svgWalkLabel" x="155" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">큰길 직진 후 골목 진입</text>
+                        </svg>
+                    </div>
+
+                    <p id="modalAddressText" class="text-xs font-bold text-slate-700">
+                        📍 부산 동구 초량동 골목 안쪽
+                    </p>
+
+                    <!-- 외부 지도 앱 길찾기 연동 버튼 -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <a id="naverMapLink" href="#" target="_blank" rel="noopener noreferrer"
+                           class="py-2.5 px-3 rounded-xl bg-[#03C75A] hover:opacity-95 text-white font-bold text-xs sm:text-sm text-center shadow-xs transition">
+                            🗺️ 네이버지도로 길찾기
+                        </a>
+                        <a id="kakaoMapLink" href="#" target="_blank" rel="noopener noreferrer"
+                           class="py-2.5 px-3 rounded-xl bg-[#FEE500] hover:opacity-95 text-[#191919] font-bold text-xs sm:text-sm text-center shadow-xs transition">
+                            🧭 카카오맵으로 길찾기
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 위치 힌트 & 공유 버튼 -->
+                <div class="pt-1 flex gap-2">
+                    <button id="copySpotBtn" class="flex-1 py-3 rounded-2xl bg-[#005F73] hover:bg-[#004857] text-white font-title text-lg shadow cursor-pointer transition">
+                        📋 맛집 정보 복사하기
+                    </button>
+                    <button id="closeDetailBottomBtn" class="py-3 px-5 rounded-2xl bg-slate-200 text-slate-700 font-title text-lg cursor-pointer">
+                        닫기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 모달 2: AI 리뷰 광고성 판독기 (인터랙티브 체험 기능) -->
+    <div id="analyzerModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border-2 border-[#FF6B35]">
+            <div class="bg-[#FF6B35] p-4 sm:p-5 text-white flex justify-between items-center">
+                <div>
+                    <h2 class="font-title text-xl sm:text-2xl">🔍 SNS 리뷰 광고·협찬 판독기</h2>
+                    <p class="text-xs text-white/90">블로그·인스타 리뷰 문구를 붙여넣으면 홍보성 지수를 분석합니다</p>
+                </div>
+                <button id="closeAnalyzerModal" class="bg-white/20 hover:bg-white/30 text-white font-bold px-3 py-1.5 rounded-xl text-sm cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <div class="flex gap-2">
+                    <button type="button" id="sampleAdBtn" class="flex-1 py-2 px-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+                        예시1: 협찬 의심 리뷰 넣기
+                    </button>
+                    <button type="button" id="sampleLocalBtn" class="flex-1 py-2 px-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold cursor-pointer">
+                        예시2: 찐로컬 노포 리뷰 넣기
+                    </button>
+                </div>
+
+                <textarea id="reviewAnalyzeInput" rows="4" placeholder="분석할 맛집 리뷰 텍스트를 붙여넣으세요..."
+                    class="w-full p-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-[#FF6B35] outline-none text-sm leading-relaxed"></textarea>
+
+                <button id="runAnalyzeBtn" class="w-full py-3 rounded-2xl bg-[#005F73] hover:bg-[#004857] text-white font-title text-lg shadow cursor-pointer transition">
+                    순수 로컬 지수 분석하기
+                </button>
+
+                <!-- 분석 결과 박스 -->
+                <div id="analyzeResultBox" class="hidden p-4 rounded-2xl bg-[#F4EBD9]/80 border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span id="analyzeVerdictBadge" class="font-title text-lg text-[#005F73]">분석 결과</span>
+                        <span id="analyzeScoreText" class="font-title text-2xl text-[#FF6B35]">85%</span>
+                    </div>
+                    <p id="analyzeDetailText" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#005F73] text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl shadow-xl">
+        ✅ 클립보드에 복사되었습니다!
+    </div>
+
+    <script>
+        /**
+         * 찐부산 노포 탐지기 (단일 index.html 웹앱)
+         * 홍보성 SNS 리뷰를 필터링하고 순수 로컬 시그널을 기반으로 부산 노포를 탐색합니다.
+         */
+
+        // ==========================================
+        // 1. 부산광역시 16개 구·군 전역 로컬 노포 데이터 (40곳)
+        // ==========================================
+        const BUSAN_SPOTS = [
+            // [1. 중구] 남포·부평·자갈치·중앙동
+            {
+                id: 1,
+                name: '부평깡통시장 50년 유부전골',
+                area: '중구',
+                dong: '부평동',
+                category: '유부전골·당면',
+                price: 7000,
+                years: 51,
+                revisitRate: 76,
+                positiveRate: 95,
+                reviewCount: 640,
+                reactionKeywords: ['"속이 따뜻해져요"', '"유부주머니가 꽉 찼어요"', '"어르신들도 좋아해요"'],
+                emoji: '🍲',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '20년 이상 노포', '시장 골목 노포', '가성비 만원 이하'],
+                review: '당면과 채소를 꽉 채운 유부주머니 두 알과 각종 어묵이 맑은 멸치·무 육수에 담겨 나옵니다. 자극적이지 않고 속이 따뜻해져서 남녀노소 모두 좋아하는 부산 명물.',
+                tip: '유부주머니를 젓가락으로 반 갈라 속재료에 육수를 적신 뒤 특제 겨자간장에 살짝 찍어 드세요.',
+                addressHint: '부산 중구 부평1길 부평깡통시장 골목',
+                station: '1호선 자갈치역 7번 출구',
+                walkTime: '도보 7분',
+                mapX: 32,
+                mapY: 71
+            },
+            {
+                id: 2,
+                name: '자갈치 꼼장어 연탄구이 골목집',
+                area: '중구',
+                dong: '남포동·자갈치',
+                category: '양념 꼼장어·소금구이',
+                price: 14000,
+                years: 33,
+                revisitRate: 72,
+                positiveRate: 94,
+                reviewCount: 392,
+                reactionKeywords: ['"연탄 불향이 살아있어요"', '"식감이 탱글탱글해요"', '"이모님 손맛이 좋아요"'],
+                emoji: '🔥',
+                signals: ['재방문율 70% 이상', '20년 이상 노포', '시장 골목 노포'],
+                review: '연탄불 위에서 직화로 구워내 불향이 가득 배어 있는 자갈치 골목 꼼장어집. 탱글탱글한 식감과 매콤달콤한 특제 양념이 스트레스까지 날려줍니다.',
+                tip: '처음엔 담백한 소금구이로 본연의 식감을 즐긴 뒤 양념구이로 넘어가면 두 가지 매력을 다 느낄 수 있어요.',
+                addressHint: '부산 중구 자갈치해안로 꼼장어 골목 안쪽',
+                station: '1호선 자갈치역 10번 출구',
+                walkTime: '도보 3분',
+                mapX: 34,
+                mapY: 75
+            },
+            {
+                id: 3,
+                name: '중앙동 43년 40계단 앞 숯불갈비·된장찌개',
+                area: '중구',
+                dong: '중앙동',
+                category: '돼지갈비·우렁된장',
+                price: 11000,
+                years: 43,
+                revisitRate: 81,
+                positiveRate: 96,
+                reviewCount: 485,
+                reactionKeywords: ['"점심 된장찌개가 예술"', '"단짠 양념이 과하지 않아요"', '"중앙동 직장인 성지"'],
+                emoji: '🥩',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '20년 이상 노포'],
+                review: '중앙동 무역회사·항만 직장인들이 43년째 점심·저녁으로 찾는 골목 갈비집. 숯불에 구워 나오는 돼지갈비와 구수한 시골 된장찌개가 일품입니다.',
+                tip: '점심특선 갈비정식을 주문하면 1인분씩 구워져 나와 혼밥이나 빠른 식사로도 좋습니다.',
+                addressHint: '부산 중구 중앙대로41번길 40계단 문화관 인근',
+                station: '1호선 중앙역 11번 출구',
+                walkTime: '도보 4분',
+                mapX: 37,
+                mapY: 69
+            },
+            {
+                id: 4,
+                name: '국제시장 48년 할매 비빔당면·단팥죽',
+                area: '중구',
+                dong: '신창동·국제시장',
+                category: '비빔당면·충무김밥·단팥죽',
+                price: 5500,
+                years: 48,
+                revisitRate: 78,
+                positiveRate: 95,
+                reviewCount: 710,
+                reactionKeywords: ['"어묵과 시금치가 듬뿍"', '"양념장이 감칠맛 나요"', '"시장 정취가 살아있어요"'],
+                emoji: '🍝',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '가성비 만원 이하', '20년 이상 노포', '시장 골목 노포'],
+                review: '국제시장 먹자골목 의자에 앉아 갓 삶은 당면에 어묵, 단무지, 시금치를 올려 비벼 먹는 부산 대표 길거리 소울푸드 노포입니다.',
+                tip: '비빔당면을 먹은 뒤 같은 골목에서 팥알이 살아있는 옛날 단팥죽 한 그릇으로 입가심하세요.',
+                addressHint: '부산 중구 중구로36번길 국제시장 먹자골목',
+                station: '1호선 자갈치역 7번 출구',
+                walkTime: '도보 6분',
+                mapX: 31,
+                mapY: 73
+            },
+
+            // [2. 동구] 초량·부산역·수정동·범일동
+            {
+                id: 5,
+                name: '초량골목 할매돼지국밥',
+                area: '동구',
+                dong: '초량동',
+                category: '돼지국밥·수육',
+                price: 9000,
+                years: 38,
+                revisitRate: 82,
+                positiveRate: 96,
+                reviewCount: 418,
+                reactionKeywords: ['"국물이 맑고 깊어요"', '"잡내가 전혀 없어요"', '"혼밥하기 편해요"'],
+                emoji: '🍲',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '가성비 만원 이하', '20년 이상 노포', '택시기사 단골'],
+                review: '화려한 인테리어는 없지만 38년째 가마솥에서 푹 고아낸 맑고 깊은 육수가 일품입니다. 잡내 없이 깔끔해서 부산역 도착하자마자 현지인들이 가장 먼저 찾는 곳.',
+                tip: '다대기는 처음부터 풀지 말고 뽀얀 국물을 먼저 맛본 뒤, 새우젓과 정구지(부추)를 듬뿍 넣어 드세요.',
+                addressHint: '부산 동구 초량동 골목 안쪽 (부산역 7번 출구 도보 6분)',
+                station: '1호선 부산역 7번 출구',
+                walkTime: '도보 6분',
+                mapX: 43,
+                mapY: 63
+            },
+            {
+                id: 6,
+                name: '초량 이바구길 기사식당 불백',
+                area: '동구',
+                dong: '초량동',
+                category: '돼지불백·된장찌개',
+                price: 8500,
+                years: 29,
+                revisitRate: 80,
+                positiveRate: 95,
+                reviewCount: 441,
+                reactionKeywords: ['"반찬이 집밥처럼 잘 나와요"', '"혼자 가도 1인분 가능"', '"된장찌개가 구수해요"'],
+                emoji: '🥩',
+                signals: ['재방문율 70% 이상', '가성비 만원 이하', '택시기사 단골', '20년 이상 노포'],
+                review: '초량 불백거리에서도 택시기사님들이 가장 많이 찾는 집 중 하나. 1인분도 주문 가능하고 쌈 채소와 구수한 된장찌개, 숭늉까지 넉넉하게 내어줍니다.',
+                tip: '상추에 불백, 마늘, 쌈장, 그리고 곁들여 나오는 잡채나 콩나물을 함께 싸서 드시면 꿀맛입니다.',
+                addressHint: '부산 동구 초량상로 불백거리 인근',
+                station: '1호선 초량역 1번 출구',
+                walkTime: '도보 7분',
+                mapX: 44,
+                mapY: 58
+            },
+            {
+                id: 7,
+                name: '범일동 46년 매축지마을 할매국밥·수육',
+                area: '동구',
+                dong: '범일동',
+                category: '순대국밥·모둠수육',
+                price: 8500,
+                years: 46,
+                revisitRate: 84,
+                positiveRate: 97,
+                reviewCount: 520,
+                reactionKeywords: ['"수육이 잡내 없이 야들해요"', '"인심이 정말 푸짐해요"', '"찐 노포 감성"'],
+                emoji: '🍲',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '가성비 만원 이하', '20년 이상 노포'],
+                review: '범일동 현대백화점 뒤편 오래된 골목에서 46년째 가마솥을 지키는 찐노포. 진하게 우러난 국물과 투박하게 썰어낸 머리고기·순대 수육이 일품입니다.',
+                tip: '막창순대와 항정수육을 반반 섞어 주문하고, 새우젓에 땡초를 썰어 넣어 찍어 드세요.',
+                addressHint: '부산 동구 성남로 범일동 골목 안쪽',
+                station: '1호선 범일역 2번 출구',
+                walkTime: '도보 5분',
+                mapX: 46,
+                mapY: 51
+            },
+
+            // [3. 서구] 송도·충무동·부민동·대신동
+            {
+                id: 8,
+                name: '서구 충무동 새벽시장 41년 복국·생선구이',
+                area: '서구',
+                dong: '충무동',
+                category: '은복국·고등어구이정식',
+                price: 9500,
+                years: 41,
+                revisitRate: 83,
+                positiveRate: 96,
+                reviewCount: 380,
+                reactionKeywords: ['"국물이 시원해서 속이 확 풀려요"', '"고등어가 겉바속촉이에요"', '"어시장 상인 단골집"'],
+                emoji: '🐟',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '가성비 만원 이하', '20년 이상 노포', '시장 골목 노포'],
+                review: '공동어시장과 충무동 새벽시장 상인들이 이른 아침부터 식사하러 모이는 41년 전통 식당. 맑고 시원한 복국과 연탄에 구운 자반고등어가 일품입니다.',
+                tip: '복국에 미나리와 콩나물을 먼저 건져 초장에 찍어 먹고, 구수한 숭늉으로 마무리해 보세요.',
+                addressHint: '부산 서구 충무대로 충무동 해안시장 인근',
+                station: '1호선 자갈치역 2번 출구',
+                walkTime: '도보 6분',
+                mapX: 27,
+                mapY: 75
+            },
+            {
+                id: 9,
+                name: '서구 부민동 37년 원조 밀면·손만두',
+                area: '서구',
+                dong: '부민동·토성동',
+                category: '물밀면·비빔밀면·왕만두',
+                price: 7500,
+                years: 37,
+                revisitRate: 79,
+                positiveRate: 95,
+                reviewCount: 460,
+                reactionKeywords: ['"한방 육수가 깔끔해요"', '"손만두 피가 얇고 쫄깃"', '"원도심 로컬 맛집"'],
+                emoji: '🥟',
+                signals: ['재방문율 70% 이상', '가성비 만원 이하', '20년 이상 노포'],
+                review: '임시수도기념관과 동아대 부민캠퍼스 인근 주민들이 대를 이어 찾는 37년 전통 밀면집. 직접 빚은 육즙 가득 손만두와 시원한 밀면 조합이 뛰어납니다.',
+                tip: '비빔밀면을 주문한 뒤 주전자 온육수를 반 컵 부어 자작하게 비벼 먹으면 감칠맛이 배가 됩니다.',
+                addressHint: '부산 서구 구덕로 토성역 인근 골목',
+                station: '1호선 토성역 4번 출구',
+                walkTime: '도보 4분',
+                mapX: 26,
+                mapY: 69
+            },
+
+            // [4. 영도구] 대평동·영선동·봉래동
+            {
+                id: 10,
+                name: '영도 깡깡이 물떡·어묵포차',
+                area: '영도구',
+                dong: '대평동',
+                category: '물떡·부산어묵',
+                price: 4500,
+                years: 31,
+                revisitRate: 77,
+                positiveRate: 95,
+                reviewCount: 289,
+                reactionKeywords: ['"가래떡이 쫀득해요"', '"국물이 끝내줘요"', '"가성비가 미쳤어요"'],
+                emoji: '🍢',
+                signals: ['재방문율 70% 이상', '가성비 만원 이하', '20년 이상 노포'],
+                review: '관광지 앞 비싼 어묵이 아니라 영도 주민들이 퇴근길에 서서 한 꼬치씩 먹고 가는 진짜 로컬 포차입니다. 가래떡에 어묵 국물이 배어든 쫀득한 물떡이 핵심.',
+                tip: '어묵 국물 종이컵에 간장 종지를 살짝 얹어 떡을 찍어 먹으면 부산 아재 스타일 완성!',
+                addressHint: '부산 영도구 대평동 깡깡이예술마을 입구 인근',
+                station: '1호선 남포역 6번 출구(영도대교 건너)',
+                walkTime: '도보 12분',
+                mapX: 41,
+                mapY: 83
+            },
+            {
+                id: 11,
+                name: '영도 39년 도날드 스타일 즉석떡볶이·찐빵',
+                area: '영도구',
+                dong: '영선동',
+                category: '즉석떡볶이·손찐빵',
+                price: 6000,
+                years: 39,
+                revisitRate: 84,
+                positiveRate: 97,
+                reviewCount: 540,
+                reactionKeywords: ['"추억의 달콤매콤 즉석떡볶이"', '"팥찐빵이 진짜 맛있어요"', '"영도 주민 소울푸드"'],
+                emoji: '🥟',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '가성비 만원 이하', '20년 이상 노포'],
+                review: '영도 주민들의 학창 시절 추억이 담긴 39년 전통 분식 노포. 냄비에 자작하게 끓여 먹는 즉석떡볶이와 갓 쪄낸 팥찐빵 조합이 별미입니다.',
+                tip: '떡볶이 국물에 라면사리와 쫄면사리를 추가하고, 마무리로 직접 만든 팥찐빵을 꼭 드셔보세요.',
+                addressHint: '부산 영도구 태종로 영선동 골목 안쪽',
+                station: '1호선 남포역 6번 출구(영도 방면 버스)',
+                walkTime: '버스 8분',
+                mapX: 37,
+                mapY: 88
+            },
+            {
+                id: 12,
+                name: '영도 봉래시장 42년 재첩국·조개탕 노포',
+                area: '영도구',
+                dong: '봉래동',
+                category: '재첩국·백합조개탕',
+                price: 9000,
+                years: 42,
+                revisitRate: 81,
+                positiveRate: 96,
+                reviewCount: 315,
+                reactionKeywords: ['"국물이 맑고 시원해요"', '"조선소 직원들 단골집"', '"반찬이 정갈해요"'],
+                emoji: '🐚',
+                signals: ['재방문율 70% 이상', '가성비 만원 이하', '20년 이상 노포', '시장 골목 노포'],
+                review: '영도 봉래시장 인근에서 42년간 수리조선소 기술자들과 주민들의 아침·점심을 책임져 온 국물 요리 노포. 맑고 깊은 조개·재첩 육수가 일품입니다.',
+                tip: '재첩국에 정구지(부추)를 듬뿍 넣고, 함께 나오는 고등어조림 무를 밥에 비벼 드세요.',
+                addressHint: '부산 영도구 태종로 봉래시장 인근 골목',
+                station: '1호선 남포역 6번 출구(영도대교 건너)',
+                walkTime: '도보 10분',
+                mapX: 44,
+                mapY: 81
+            },
+
+            // [5. 부산진구] 서면·전포·부전·가야
+            {
+                id: 13,
+                name: '전포 안쪽골목 손칼국수·비빔당면',
+                area: '부산진구',
+                dong: '전포동',
+                category: '칼국수·비빔당면',
+                price: 6500,
+                years: 27,
+                revisitRate: 81,
+                positiveRate: 94,
+                reviewCount: 356,
+                reactionKeywords: ['"면발이 쫄깃해요"', '"양을 푸짐하게 주세요"', '"사장님이 친절해요"'],
+                emoji: '🍜',
+                signals: ['재방문율 70% 이상', '가성비 만원 이하', '20년 이상 노포'],
+                review: '전포 카페거리 화려한 가게들 사이에서 27년째 자리를 지키는 손칼국수 노포. 멸치 육수 향이 진하고 6,500원이라는 믿기지 않는 가격에 인심이 넉넉합니다.',
+                tip: '점심시간 12시~1시는 인근 상인들로 줄이 기니 11시 30분쯤 방문하면 여유롭게 드실 수 있어요.',
+                addressHint: '부산 부산진구 전포대로 골목 시장 안쪽',
+                station: '2호선 전포역 7번 출구',
+                walkTime: '도보 4분',
+                mapX: 52,
+                mapY: 46
+            },
+            {
+                id: 14,
+                name: '서면 30년 할매낙곱새 원조골목',
+                area: '부산진구',
+                dong: '부전동·서면',
+                category: '낙곱새·볶음밥',
+                price: 11000,
+                years: 30,
+                revisitRate: 74,
+                positiveRate: 94,
+                reviewCount: 475,
+                reactionKeywords: ['"양념이 칼칼하고 중독적"', '"볶음밥까지 완벽해요"', '"곱창이 고소해요"'],
+                emoji: '🐙',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '20년 이상 노포'],
+                review: '서면 번화가에서 조금만 안쪽으로 들어가면 나오는 진짜 현지인 낙곱새집. 달기만 한 프랜차이즈와 달리 칼칼하고 묵직한 양념 맛이 살아있습니다.',
+                tip: '낙곱새가 끓기 시작하면 부추와 김가루를 듬뿍 비벼 먹고, 마지막에 우동사리와 볶음밥은 필수입니다!',
+                addressHint: '부산 부산진구 서면문화로 골목 안쪽',
+                station: '1·2호선 서면역 9번 출구',
+                walkTime: '도보 5분',
+                mapX: 46,
+                mapY: 42
+            },
+            {
+                id: 15,
+                name: '부전시장 45년 기장손칼국수 본점',
+                area: '부산진구',
+                dong: '부전동',
+                category: '손칼국수·김밥',
+                price: 6000,
+                years: 45,
+                revisitRate: 85,
+                positiveRate: 97,
+                reviewCount: 812,
+                reactionKeywords: ['"면발이 쫄깃하고 구수해요"', '"시장 인심이 넉넉해요"', '"김밥이랑 찰떡궁합"'],
+                emoji: '🍜',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '가성비 만원 이하', '20년 이상 노포', '시장 골목 노포'],
+                review: '부전시장 장 보러 온 부산 어르신들과 직장인들이 아침부터 줄 서서 먹는 45년 전통 손칼국수집. 직접 밀어 썬 면발에 쑥갓과 양념장이 어우러진 진한 멸치 육수가 일품입니다.',
+                tip: '칼국수 한 그릇에 투박하게 말아낸 시장식 옛날 김밥 한 줄을 꼭 곁들여 드세요!',
+                addressHint: '부산 부산진구 새싹로8번길 부전마켓타운 안쪽',
+                station: '1호선 부전역 1번 출구',
+                walkTime: '도보 4분',
+                mapX: 45,
+                mapY: 34
+            },
+            {
+                id: 16,
+                name: '부전돼지국밥 골목 38년 영진국밥노포',
+                area: '부산진구',
+                dong: '부전동',
+                category: '돼지국밥·항정수육',
+                price: 9500,
+                years: 38,
+                revisitRate: 82,
+                positiveRate: 96,
+                reviewCount: 654,
+                reactionKeywords: ['"수육이 입에서 녹아요"', '"국물이 진하고 깔끔해요"', '"단골이 정말 많아요"'],
+                emoji: '🍲',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '가성비 만원 이하', '20년 이상 노포', '시장 골목 노포'],
+                review: '부전시장 옆 국밥 골목에서도 유독 현지인 재방문율이 높은 노포입니다. 잡내 없이 뽀얗게 우러난 육수에 얇고 부드럽게 썰어낸 수육 백반이 특히 인기입니다.',
+                tip: '혼자 가더라도 수육백반을 시키면 고기와 국물이 따로 나와 훨씬 푸짐하게 즐길 수 있어요.',
+                addressHint: '부산 부산진구 부전로111번길 부전시장 국밥골목',
+                station: '1호선 부전역 1번 출구',
+                walkTime: '도보 5분',
+                mapX: 47,
+                mapY: 37
+            },
+            {
+                id: 17,
+                name: '부전역 40년 이모네 한방족발·순대',
+                area: '부산진구',
+                dong: '부전동',
+                category: '온족발·피순대모둠',
+                price: 12000,
+                years: 40,
+                revisitRate: 77,
+                positiveRate: 95,
+                reviewCount: 438,
+                reactionKeywords: ['"족발이 야들야들해요"', '"새우젓만 찍어도 꿀맛"', '"퇴근길 단골 성지"'],
+                emoji: '🍖',
+                signals: ['재방문율 70% 이상', '20년 이상 노포', '택시기사 단골', '시장 골목 노포'],
+                review: '부전역 기차 타기 전이나 퇴근길에 동네 주민들이 포장해 가거나 한잔 기울이는 40년 족발 노포. 매일 오후 갓 삶아낸 따뜻한 족발과 쫀득한 막창순대가 일품입니다.',
+                tip: '오후 4~5시쯤 갓 삶아 나온 시간에 맞춰 방문하면 가장 부드러운 온족발을 맛볼 수 있습니다.',
+                addressHint: '부산 부산진구 중앙대로783번길 부전역 인근 골목',
+                station: '1호선 부전역 2번 출구',
+                walkTime: '도보 3분',
+                mapX: 49,
+                mapY: 32
+            },
+            {
+                id: 18,
+                name: '가야 36년 가야밀면 본가',
+                area: '부산진구',
+                dong: '가야동',
+                category: '물밀면·비빔밀면·가오리회밀면',
+                price: 8000,
+                years: 36,
+                revisitRate: 83,
+                positiveRate: 97,
+                reviewCount: 730,
+                reactionKeywords: ['"부산 밀면의 교과서"', '"면발이 탄력 있고 쫄깃"', '"가오리회 무침이 별미"'],
+                emoji: '❄️',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '가성비 만원 이하', '20년 이상 노포'],
+                review: '가야동 주민들과 부산 토박이들이 부산 3대 밀면으로 손꼽는 36년 노포. 감칠맛 깊은 한방 육수와 매콤달콤한 가오리회 무침이 올라간 밀면이 일품입니다.',
+                tip: '비빔밀면에 가오리회 추가를 선택하면 쫄깃한 식감이 배가 되어 훨씬 풍성합니다.',
+                addressHint: '부산 부산진구 가야대로 가야시장 인근 골목',
+                station: '2호선 가야역 2번 출구',
+                walkTime: '도보 5분',
+                mapX: 38,
+                mapY: 41
+            },
+
+            // [6. 동래구] 온천장·명륜동·수안동
+            {
+                id: 19,
+                name: '동래 온천장 할매밀면 본가',
+                area: '동래구',
+                dong: '온천동',
+                category: '물밀면·비빔밀면',
+                price: 8000,
+                years: 35,
+                revisitRate: 83,
+                positiveRate: 98,
+                reviewCount: 589,
+                reactionKeywords: ['"온육수가 보약 같아요"', '"살얼음 육수가 시원해요"', '"해장으로 최고예요"'],
+                emoji: '❄️',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '가성비 만원 이하', '20년 이상 노포'],
+                review: '외지인보다 동래·온천장 주민들이 가족 단위로 줄 서서 먹는 35년 전통 밀면집. 한약재 향이 은은하게 감도는 살얼음 육수와 쫄깃한 밀면발의 밸런스가 압도적입니다.',
+                tip: '자리에 앉자마자 주전자에 담긴 따뜻한 한방 온육수부터 한 컵 마시고, 밀면은 가위로 딱 한 번만 자르세요!',
+                addressHint: '부산 동래구 온천장로 골목 인근',
+                station: '1호선 온천장역 1번 출구',
+                walkTime: '도보 5분',
+                mapX: 62,
+                mapY: 22
+            },
+            {
+                id: 20,
+                name: '동래시장 49년 동래할매파전·소국밥 골목',
+                area: '동래구',
+                dong: '복천동·수안동',
+                category: '동래파전·소고기국밥',
+                price: 10000,
+                years: 49,
+                revisitRate: 80,
+                positiveRate: 96,
+                reviewCount: 510,
+                reactionKeywords: ['"부드럽고 촉촉한 정통 파전"', '"소국밥 국물이 얼큰시원해요"', '"동래 토박이 단골집"'],
+                emoji: '🥞',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '가성비 만원 이하', '20년 이상 노포', '시장 골목 노포'],
+                review: '찹쌀 반죽과 쪽파, 해산물을 듬뿍 넣어 촉촉하게 구워낸 전통 동래파전과 가마솥에 무와 소고기를 푹 끓인 동래식 소고기국밥을 맛볼 수 있는 노포입니다.',
+                tip: '동래파전은 바삭한 일반 파전과 달리 촉촉하고 부드러운 식감이 매력이니 초고추장에 찍어 드세요.',
+                addressHint: '부산 동래구 동래시장길 동래시장 안쪽',
+                station: '4호선 수안역 5번 출구',
+                walkTime: '도보 4분',
+                mapX: 64,
+                mapY: 27
+            },
+
+            // [7. 연제구] 연산동·거제동
+            {
+                id: 21,
+                name: '연제 연산동 34년 오복미역·복국 노포',
+                area: '연제구',
+                dong: '연산동',
+                category: '은복국·까치복국',
+                price: 12000,
+                years: 34,
+                revisitRate: 81,
+                positiveRate: 96,
+                reviewCount: 365,
+                reactionKeywords: ['"시원한 국물이 해장 끝판왕"', '"미나리가 향긋해요"', '"어르신 단골이 많아요"'],
+                emoji: '🐡',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '20년 이상 노포', '택시기사 단골'],
+                review: '연산동 시청·법조타운 직장인들과 택시기사님들이 아침 해장으로 즐겨 찾는 34년 전통 복국집. 콩나물과 미나리가 듬뿍 들어간 맑은 지리탕이 일품입니다.',
+                tip: '식초를 한 방울만 떨어뜨려 맑은 국물을 맛본 뒤, 복어 껍질 무침과 함께 드시면 더욱 좋습니다.',
+                addressHint: '부산 연제구 월드컵대로 연산역 인근 골목',
+                station: '1·3호선 연산역 12번 출구',
+                walkTime: '도보 5분',
+                mapX: 54,
+                mapY: 29
+            },
+            {
+                id: 22,
+                name: '연제 거제시장 39년 할매 손수제비·팥칼국수',
+                area: '연제구',
+                dong: '거제동',
+                category: '들깨수제비·팥칼국수',
+                price: 7000,
+                years: 39,
+                revisitRate: 82,
+                positiveRate: 95,
+                reviewCount: 340,
+                reactionKeywords: ['"수제비 반죽이 야들야들해요"', '"팥칼국수가 걸쭉하고 고소"', '"시장 단골이 정말 많아요"'],
+                emoji: '🥣',
+                signals: ['재방문율 70% 이상', '가성비 만원 이하', '20년 이상 노포', '시장 골목 노포'],
+                review: '거제시장 골목 안쪽에서 39년째 손으로 직접 떼어 끓여주는 수제비와 진하게 쑤어낸 팥칼국수를 내어주는 동네 사랑방 노포입니다.',
+                tip: '팥칼국수는 취향에 따라 설탕 또는 소금을 조금씩 넣어 달콤하거나 담백하게 즐겨보세요.',
+                addressHint: '부산 연제구 아시아드대로 거제시장 골목',
+                station: '3호선 거제역 4번 출구',
+                walkTime: '도보 5분',
+                mapX: 50,
+                mapY: 30
+            },
+
+            // [8. 수영구] 광안리·수영·민락·남천
+            {
+                id: 23,
+                name: '수영팔도시장 원조 동래파전·찌짐',
+                area: '수영구',
+                dong: '수영동',
+                category: '해물파전·막걸리',
+                price: 12000,
+                years: 42,
+                revisitRate: 79,
+                positiveRate: 97,
+                reviewCount: 512,
+                reactionKeywords: ['"해물이 듬뿍 들었어요"', '"겉바속촉 정석"', '"비 오는 날 필수코스"'],
+                emoji: '🥞',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '20년 이상 노포', '시장 골목 노포'],
+                review: '광안리 해변가 뷰 맛집 대신 수영팔도시장 골목으로 조금만 걸어오면 만나는 42년 내공의 찌짐집. 쪽파와 오징어, 조갯살이 아낌없이 들어가 겉바속촉의 정석을 보여줍니다.',
+                tip: '파전 하나에 부산 지역 막걸리(생탁)를 곁들이고, 시장 내 다른 반찬 가게와 함께 둘러보세요.',
+                addressHint: '부산 수영구 수영성로 수영팔도시장 골목',
+                station: '2·3호선 수영역 2번 출구',
+                walkTime: '도보 5분',
+                mapX: 69,
+                mapY: 43
+            },
+            {
+                id: 24,
+                name: '광안리 민락어민활어직판장 초장집',
+                area: '수영구',
+                dong: '민락동',
+                category: '제철 모둠회·매운탕',
+                price: 15000,
+                years: 24,
+                revisitRate: 73,
+                positiveRate: 94,
+                reviewCount: 334,
+                reactionKeywords: ['"회가 두툼하고 싱싱해요"', '"매운탕이 얼큰해요"', '"바가지 없이 합리적"'],
+                emoji: '🐟',
+                signals: ['재방문율 70% 이상', '20년 이상 노포', '시장 골목 노포'],
+                review: '광안리 해변 앞 관광지 횟집 대신 민락동 현지인들이 1층에서 직접 회를 떠서 올라가는 알짜배기 초장집입니다. 방아잎 넣은 얼큰한 매운탕이 일품.',
+                tip: '1층 활어직판장에서 제철 활어를 직접 고른 뒤 2층 단골 초장집으로 올라가면 훨씬 신선하고 푸짐합니다.',
+                addressHint: '부산 수영구 민락수변로 민락어민활어직판장 인근',
+                station: '2호선 민락역 1번 출구',
+                walkTime: '도보 11분',
+                mapX: 75,
+                mapY: 49
+            },
+            {
+                id: 25,
+                name: '남천동 33년 남천할매 떡볶이·순대',
+                area: '수영구',
+                dong: '남천동',
+                category: '가래떡떡볶이·오징어튀김',
+                price: 5000,
+                years: 33,
+                revisitRate: 81,
+                positiveRate: 96,
+                reviewCount: 490,
+                reactionKeywords: ['"무즙이 들어간 시원한 양념"', '"가래떡이 굵고 쫀득해요"', '"광안리 산책 후 필수코스"'],
+                emoji: '🌶️',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '가성비 만원 이하', '20년 이상 노포'],
+                review: '남천동 빵천동 골목과 수영구청 인근 주민들이 33년째 즐겨 찾는 부산식 물떡볶이 명가. 무를 갈아 넣어 시원하면서도 칼칼한 양념 맛이 일품입니다.',
+                tip: '통가래떡을 가위로 큼직하게 잘라 떡볶이 국물을 듬뿍 떠서 같이 드세요.',
+                addressHint: '부산 수영구 수영로408번길 남천해변시장 인근',
+                station: '2호선 남천역 1번 출구',
+                walkTime: '도보 5분',
+                mapX: 65,
+                mapY: 51
+            },
+
+            // [9. 남구] 대연동·용호동·문현동
+            {
+                id: 26,
+                name: '남구 대연동 36년 쌍둥이 스타일 돼지국밥',
+                area: '남구',
+                dong: '대연동',
+                category: '돼지국밥·수육백반',
+                price: 9500,
+                years: 36,
+                revisitRate: 85,
+                positiveRate: 97,
+                reviewCount: 890,
+                reactionKeywords: ['"수육 고기가 정말 부드러워요"', '"국물이 깔끔하고 깊어요"', '"학생·직장인 모두 단골"'],
+                emoji: '🍲',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '가성비 만원 이하', '20년 이상 노포'],
+                review: '남구 대연동 대학가와 주민들 사이에서 36년째 사랑받는 국밥 성지. 뽀얗고 진한 사골·고기 육수에 야들야들한 항정·삼겹 수육이 넉넉히 나옵니다.',
+                tip: '수육백반을 주문해 부추무침과 마늘, 쌈장을 고기에 싸 먹은 뒤 국물에 밥을 말아 드세요.',
+                addressHint: '부산 남구 유엔평화로 대연역 인근 골목',
+                station: '2호선 대연역 3번 출구',
+                walkTime: '도보 4분',
+                mapX: 59,
+                mapY: 55
+            },
+            {
+                id: 27,
+                name: '남구 용호동 31년 이기대 앞 할매 파전·칼국수',
+                area: '남구',
+                dong: '용호동',
+                category: '해물칼국수·파전',
+                price: 8000,
+                years: 31,
+                revisitRate: 78,
+                positiveRate: 95,
+                reviewCount: 320,
+                reactionKeywords: ['"바지락이 듬뿍 들었어요"', '"이기대 트레킹 후 꿀맛"', '"국물이 개운해요"'],
+                emoji: '🍜',
+                signals: ['재방문율 70% 이상', '가성비 만원 이하', '20년 이상 노포'],
+                review: '이기대 해안산책로와 오륙도를 찾은 등산객·용호동 주민들이 31년째 찾는 칼국수·파전 노포. 싱싱한 조개 육수로 끓인 손칼국수가 일품입니다.',
+                tip: '칼국수에 청양고추 다진 양념을 살짝 얹어 먹으면 바다 바람에 식은 몸이 금세 따뜻해집니다.',
+                addressHint: '부산 남구 용호로 용호골목시장 인근',
+                station: '2호선 경성대·부경대역 앞 용호동행 버스',
+                walkTime: '버스 10분',
+                mapX: 62,
+                mapY: 63
+            },
+
+            // [10. 해운대구] 우동·중동·송정·반여동
+            {
+                id: 28,
+                name: '해운대 전통시장 35년 상국네 떡볶이·튀김',
+                area: '해운대구',
+                dong: '중동·우동',
+                category: '쌀떡볶이·수제튀김',
+                price: 5500,
+                years: 35,
+                revisitRate: 76,
+                positiveRate: 95,
+                reviewCount: 720,
+                reactionKeywords: ['"쌀떡이 쫀득쫀득해요"', '"튀김이 바삭하고 커요"', '"해운대 가면 꼭 들러요"'],
+                emoji: '🌶️',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '가성비 만원 이하', '20년 이상 노포', '시장 골목 노포'],
+                review: '해운대 해수욕장 바로 뒤편 전통시장 안쪽에서 35년째 사랑받는 분식 노포. 꾸덕하고 달큰매콤한 부산식 가래떡 떡볶이에 바삭한 오징어튀김 조합이 일품입니다.',
+                tip: '떡볶이 양념에 순대와 김밥을 찍어 먹고, 어묵 국물까지 곁들이면 든든한 한 끼가 됩니다.',
+                addressHint: '부산 해운대구 구남로41번길 해운대전통시장 안쪽',
+                station: '2호선 해운대역 3번 출구',
+                walkTime: '도보 6분',
+                mapX: 83,
+                mapY: 43
+            },
+            {
+                id: 29,
+                name: '해운대 미포·중동 38년 원조 대구탕 골목집',
+                area: '해운대구',
+                dong: '중동',
+                category: '생대구탕·알곤이추가',
+                price: 13000,
+                years: 38,
+                revisitRate: 82,
+                positiveRate: 97,
+                reviewCount: 645,
+                reactionKeywords: ['"국물이 맑고 시원해요"', '"대구살이 큼직하고 탱탱"', '"아침 해장으로 최고"'],
+                emoji: '🍲',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '20년 이상 노포'],
+                review: '달맞이고개 입구와 미포 인근에서 38년째 맑은 대구탕 한 가지 메뉴로 승부하는 해운대 대표 노포. 무와 대파, 큼직한 대구살이 어우러져 속이 확 풀립니다.',
+                tip: '다진 양념장을 조금만 풀어 맑은 국물 맛을 유지하고, 김에 밥과 대구살, 젓갈을 싸 드세요.',
+                addressHint: '부산 해운대구 달맞이길62번길 인근',
+                station: '2호선 중동역 7번 출구',
+                walkTime: '도보 9분',
+                mapX: 87,
+                mapY: 41
+            },
+            {
+                id: 30,
+                name: '송정해수욕장 32년 옛날 토스트·어묵우동 포차',
+                area: '해운대구',
+                dong: '송정동',
+                category: '철판토스트·어묵우동',
+                price: 5500,
+                years: 32,
+                revisitRate: 79,
+                positiveRate: 96,
+                reviewCount: 430,
+                reactionKeywords: ['"서핑 후 먹는 꿀맛 토스트"', '"달달짭짤 중독성 최고"', '"송정 로컬 감성"'],
+                emoji: '🥪',
+                signals: ['재방문율 70% 이상', '가성비 만원 이하', '20년 이상 노포'],
+                review: '송정 바닷가에서 서퍼들과 부산 드라이브족들이 32년째 찾는 철판 토스트·우동 노포. 양배추와 계란을 듬뿍 부쳐낸 옛날식 토스트가 일품입니다.',
+                tip: '토스트에 따뜻한 어묵우동 한 그릇을 곁들이면 바닷바람 맞으며 즐기는 최고의 야식이 됩니다.',
+                addressHint: '부산 해운대구 송정해변로 송정해수욕장 인근',
+                station: '동해선 송정역 1번 출구',
+                walkTime: '도보 10분',
+                mapX: 90,
+                mapY: 34
+            },
+
+            // [11. 기장군] 기장읍·일광·대변항
+            {
+                id: 31,
+                name: '기장시장 40년 기장곰장어·대게골목 노포',
+                area: '기장군',
+                dong: '기장읍',
+                category: '짚불곰장어·대게찜',
+                price: 18000,
+                years: 40,
+                revisitRate: 79,
+                positiveRate: 96,
+                reviewCount: 615,
+                reactionKeywords: ['"짚불 향이 예술이에요"', '"해녀촌보다 깔끔해요"', '"현지인도 찾는 기장 맛집"'],
+                emoji: '🦀',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '20년 이상 노포', '시장 골목 노포'],
+                review: '기장시장 안쪽에서 짚불에 빠르게 구워낸 곰장어와 제철 대게·전복죽을 합리적인 가격에 즐길 수 있는 기장 토박이 단골집입니다.',
+                tip: '곰장어를 먹은 뒤 남은 양념에 볶아주는 볶음밥과 기장 미역국을 꼭 함께 드셔보세요.',
+                addressHint: '부산 기장군 기장읍 읍내로104번길 기장시장 안쪽',
+                station: '동해선 기장역 1번 출구',
+                walkTime: '도보 8분',
+                mapX: 91,
+                mapY: 22
+            },
+            {
+                id: 32,
+                name: '기장 대변항 35년 멸치회무침·멸치찌개 원조집',
+                area: '기장군',
+                dong: '기장읍 대변항',
+                category: '생멸치회무침·멸치찌개',
+                price: 13000,
+                years: 35,
+                revisitRate: 80,
+                positiveRate: 95,
+                reviewCount: 390,
+                reactionKeywords: ['"비린내 없이 고소해요"', '"상추쌈 싸 먹으면 밥도둑"', '"대변항 찐로컬 식당"'],
+                emoji: '🐟',
+                signals: ['재방문율 70% 이상', '20년 이상 노포'],
+                review: '기장 대변항에서 갓 잡은 싱싱한 생멸치를 새콤달콤한 채소 양념에 무쳐낸 멸치회무침과 시래기 넣고 자작하게 끓인 멸치찌개 전문 노포입니다.',
+                tip: '멸치회무침을 상추와 깻잎에 듬뿍 싸 먹고, 남은 회무침을 밥과 참기름에 비벼 드세요.',
+                addressHint: '부산 기장군 기장읍 대변로 대변항 인근',
+                station: '동해선 기장역 앞 대변항행 버스',
+                walkTime: '버스 12분',
+                mapX: 94,
+                mapY: 27
+            },
+
+            // [12. 북구] 구포동·덕천동·화명동
+            {
+                id: 33,
+                name: '북구 구포시장 60년 구포국수 원조집',
+                area: '북구',
+                dong: '구포동',
+                category: '구포국수·비빔국수',
+                price: 6000,
+                years: 60,
+                revisitRate: 86,
+                positiveRate: 97,
+                reviewCount: 530,
+                reactionKeywords: ['"면발이 쫄깃하고 탱탱해요"', '"멸치 육수가 진국이에요"', '"가성비 최고 노포"'],
+                emoji: '🍜',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '가성비 만원 이하', '20년 이상 노포', '시장 골목 노포'],
+                review: '낙동강 바람에 말린 구포국수의 본고장 북구 구포시장에서 60년째 멸치 육수를 끓여내는 전통 국수집입니다. 짭조름하면서도 탱탱한 면발이 일품입니다.',
+                tip: '따뜻한 물국수에 양념장을 조금만 풀어 먹고, 시장 내 구포만두와 함께 즐기면 금상첨화입니다.',
+                addressHint: '부산 북구 구포시장길 구포시장 국수골목',
+                station: '2·3호선 덕천역 1번 출구',
+                walkTime: '도보 6분',
+                mapX: 23,
+                mapY: 18
+            },
+            {
+                id: 34,
+                name: '북구 덕천 33년 숯불돼지갈비·냉면 노포',
+                area: '북구',
+                dong: '덕천동',
+                category: '돼지왕갈비·물냉면',
+                price: 12000,
+                years: 33,
+                revisitRate: 78,
+                positiveRate: 95,
+                reviewCount: 410,
+                reactionKeywords: ['"고기가 두툼하고 육즙 가득"', '"북구 주민 가족 외식 성지"', '"밑반찬이 깔끔해요"'],
+                emoji: '🥩',
+                signals: ['재방문율 70% 이상', '20년 이상 노포'],
+                review: '덕천동 먹자골목 안쪽에서 33년째 북구 주민들의 회식·가족 외식을 책임지는 숯불 돼지갈비 노포. 과일 양념으로 숙성해 부드러운 육질이 강점입니다.',
+                tip: '갈비를 절반쯤 드셨을 때 살얼음 물냉면을 주문해 고기와 함께 싸 드시면 최고의 조합입니다.',
+                addressHint: '부산 북구 만덕대로24번길 덕천동 골목',
+                station: '2·3호선 덕천역 9번 출구',
+                walkTime: '도보 4분',
+                mapX: 28,
+                mapY: 16
+            },
+
+            // [13. 금정구] 산성마을·장전동·서동
+            {
+                id: 35,
+                name: '금정산성 50년 산성막걸리·흑염소불고기',
+                area: '금정구',
+                dong: '금성동 산성마을',
+                category: '흑염소불고기·파전·산성막걸리',
+                price: 16000,
+                years: 52,
+                revisitRate: 81,
+                positiveRate: 96,
+                reviewCount: 490,
+                reactionKeywords: ['"산성막걸리랑 환상궁합"', '"숯불 향이 진하게 배었어요"', '"등산 후 필수 코스"'],
+                emoji: '🍶',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '20년 이상 노포'],
+                review: '금정산성 마을에서 직접 빚은 누룩 산성막걸리와 숯불에 구워낸 고소한 불고기를 50년 넘게 내어주는 부산 대표 산성 마을 노포입니다.',
+                tip: '산성막걸리는 산미가 살아있어 숯불 고기 및 도토리묵무침과 함께 드시면 훨씬 깔끔합니다.',
+                addressHint: '부산 금정구 산성로 금정산성 마을 안쪽',
+                station: '1호선 온천장역 앞 203번 산성버스 환승',
+                walkTime: '버스 20분',
+                mapX: 46,
+                mapY: 10
+            },
+            {
+                id: 36,
+                name: '금정 서동미로시장 38년 계란만두·떡볶이',
+                area: '금정구',
+                dong: '서동',
+                category: '계란만두·시장떡볶이',
+                price: 4500,
+                years: 38,
+                revisitRate: 84,
+                positiveRate: 97,
+                reviewCount: 560,
+                reactionKeywords: ['"계란만두가 고소하고 부드러워요"', '"부산 서동 명물 간식"', '"가격이 착하고 맛있어요"'],
+                emoji: '🥚',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '가성비 만원 이하', '20년 이상 노포', '시장 골목 노포'],
+                review: '금정구 서동미로시장에서만 맛볼 수 있는 명물 계란만두 노포. 당면만두를 계란옷에 듬뿍 부쳐내어 매콤달콤한 떡볶이 국물과 환상의 궁합을 자랑합니다.',
+                tip: '계란만두를 떡볶이 국물에 푹 적셔 먹고, 어묵 국물로 입가심하는 것이 서동 주민 정석 코스입니다.',
+                addressHint: '부산 금정구 서동시장길 서동미로시장 안쪽',
+                station: '4호선 서동역 3번 출구',
+                walkTime: '도보 4분',
+                mapX: 57,
+                mapY: 14
+            },
+
+            // [14. 사상구] 괘법동·감전동·엄궁동
+            {
+                id: 37,
+                name: '사상 꼬리곰탕·도가니탕 원조집',
+                area: '사상구',
+                dong: '괘법동',
+                category: '꼬리곰탕·도가니수육',
+                price: 13000,
+                years: 40,
+                revisitRate: 84,
+                positiveRate: 97,
+                reviewCount: 310,
+                reactionKeywords: ['"국물이 진국이라 몸보신됨"', '"고기가 야들야들해요"', '"깍두기 맛이 일품"'],
+                emoji: '🥣',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '20년 이상 노포', '택시기사 단골'],
+                review: '사상·서부산권 현지 어르신들과 직장인들이 보양식으로 즐겨 찾는 40년 전통 곰탕집. 뽀얗게 우러난 진한 국물과 부드러운 고기, 잘 익은 깍두기 조합이 최고입니다.',
+                tip: '소금과 후추로 간을 맞춘 뒤 대파를 듬뿍 넣고, 특제 부추 간장 소스에 고기를 찍어 드세요.',
+                addressHint: '부산 사상구 광장로 인근 노포 골목',
+                station: '2호선 사상역 3번 출구',
+                walkTime: '도보 5분',
+                mapX: 24,
+                mapY: 42
+            },
+            {
+                id: 38,
+                name: '사상 35년 합천 스타일 재래식 돼지국밥',
+                area: '사상구',
+                dong: '괘법동·터미널 인근',
+                category: '돼지국밥·순대국밥',
+                price: 9000,
+                years: 35,
+                revisitRate: 81,
+                positiveRate: 96,
+                reviewCount: 470,
+                reactionKeywords: ['"고기가 푸짐하게 들어있어요"', '"국물이 구수하고 진해요"', '"터미널 이용객 단골집"'],
+                emoji: '🍲',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '가성비 만원 이하', '20년 이상 노포', '택시기사 단골'],
+                review: '서부시외버스터미널과 사상역 인근에서 35년째 24시간 가까이 불을 밝히는 국밥 노포. 뚝배기 가득 담긴 고기와 구수한 육수가 일품입니다.',
+                tip: '토렴식으로 나오는 밥알에 새우젓과 부추무침을 얹어 한 숟가락 크게 드셔보세요.',
+                addressHint: '부산 사상구 사상로 사상터미널 인근 골목',
+                station: '2호선 사상역 5번 출구',
+                walkTime: '도보 4분',
+                mapX: 22,
+                mapY: 47
+            },
+
+            // [15. 강서구] 명지동·대저동·가덕도
+            {
+                id: 39,
+                name: '강서 대저·명지 32년 재첩국·갈미조개 노포',
+                area: '강서구',
+                dong: '명지동·대저동',
+                category: '재첩국정식·갈미조개샤브',
+                price: 11000,
+                years: 32,
+                revisitRate: 83,
+                positiveRate: 97,
+                reviewCount: 410,
+                reactionKeywords: ['"재첩국이 시원하고 맑아요"', '"갈미조개가 부드러워요"', '"해장으로 전국 최고"'],
+                emoji: '🐚',
+                signals: ['재방문율 70% 이상', '손님 반응 최고', '20년 이상 노포'],
+                review: '낙동강 하구 명지·대저 일대에서 잡힌 싱싱한 재첩과 갈미조개를 사용해 맑고 시원한 국물 맛을 내는 서부산 대표 향토 음식 노포입니다.',
+                tip: '재첩국에 정구지(부추)를 듬뿍 올려 먹고, 고등어구이나 재첩회무침을 곁들이면 완벽한 한 상이 됩니다.',
+                addressHint: '부산 강서구 르노삼성대로 명지시장 인근',
+                station: '1호선 하단역 앞 명지행 버스 환승',
+                walkTime: '버스 15분',
+                mapX: 11,
+                mapY: 54
+            },
+
+            // [16. 사하구] 괴정동·하단동·다대포
+            {
+                id: 40,
+                name: '사하 하단·괴정 37년 원조 회국수·물회',
+                area: '사하구',
+                dong: '괴정동·하단동',
+                category: '가오리회국수·제철물회',
+                price: 9000,
+                years: 37,
+                revisitRate: 80,
+                positiveRate: 95,
+                reviewCount: 378,
+                reactionKeywords: ['"새콤달콤 양념이 중독적"', '"회가 듬뿍 들어있어요"', '"서부산 현지인 성지"'],
+                emoji: '🥗',
+                signals: ['재방문율 70% 이상', '가성비 만원 이하', '20년 이상 노포'],
+                review: '다대포·하단 인근 주민들이 여름은 물론 사계절 내내 줄 서서 먹는 회국수 노포. 매콤새콤한 특제 초장과 쫄깃한 회, 소면의 조화가 일품입니다.',
+                tip: '회국수를 비빌 때 함께 나오는 따뜻한 멸치 육수를 두 숟가락 정도 넣으면 훨씬 부드럽게 비벼집니다.',
+                addressHint: '부산 사하구 낙동대로 괴정·하단 골목 인근',
+                station: '1호선 괴정역 3번 출구',
+                walkTime: '도보 5분',
+                mapX: 19,
+                mapY: 64
+            }
+        ];
+
+        const AREAS = [
+            '전체',
+            '중구',
+            '동구',
+            '서구',
+            '영도구',
+            '부산진구',
+            '동래구',
+            '연제구',
+            '수영구',
+            '남구',
+            '해운대구',
+            '기장군',
+            '북구',
+            '금정구',
+            '사상구',
+            '강서구',
+            '사하구'
+        ];
+        const REGION_GROUPS = {
+            '전체': AREAS.slice(1),
+            '원도심권': ['중구', '동구', '서구', '영도구'],
+            '중부권': ['부산진구', '동래구', '연제구', '남구'],
+            '동부산권': ['수영구', '해운대구', '기장군'],
+            '서부산·북부': ['북구', '금정구', '사상구', '강서구', '사하구']
+        };
+        const SIGNALS = [
+            '재방문율 70% 이상',
+            '손님 반응 최고',
+            '가성비 만원 이하',
+            '20년 이상 노포',
+            '택시기사 단골',
+            '시장 골목 노포'
+        ];
+        const BUDGET_OPTIONS = [
+            { label: '전체 예산', maxPrice: Infinity },
+            { label: '6,000원 이하', maxPrice: 6000 },
+            { label: '9,000원 이하', maxPrice: 9000 },
+            { label: '12,000원 이하', maxPrice: 12000 },
+            { label: '15,000원 이하', maxPrice: 15000 },
+            { label: '20,000원 이하', maxPrice: 20000 }
+        ];
+
+        // ==========================================
+        // 2. 상태 변수 및 DOM 요소
+        // ==========================================
+        let selectedRegion = '전체';
+        let selectedArea = '전체';
+        let isAreaGridOpen = false;
+        let selectedMaxBudget = Infinity;
+        let selectedSignals = new Set();
+        let searchQuery = '';
+        let sortBy = 'revisit';
+        let currentSpot = null;
+        let viewMode = 'list'; // 'list' | 'map'
+        let activeMapSpotId = 1;
+
+        const regionQuickBar = document.getElementById('regionQuickBar');
+        const areaSelectDropdown = document.getElementById('areaSelectDropdown');
+        const toggleAllAreasBtn = document.getElementById('toggleAllAreasBtn');
+        const areaFilterBar = document.getElementById('areaFilterBar');
+        const budgetFilterBar = document.getElementById('budgetFilterBar');
+        const budgetStatusLabel = document.getElementById('budgetStatusLabel');
+        const signalFilterBar = document.getElementById('signalFilterBar');
+        const searchInput = document.getElementById('searchInput');
+        const sortSelect = document.getElementById('sortSelect');
+        const restaurantGrid = document.getElementById('restaurantGrid');
+        const busanMapSection = document.getElementById('busanMapSection');
+        const mapPinsLayer = document.getElementById('mapPinsLayer');
+        const mapSelectedCard = document.getElementById('mapSelectedCard');
+        const viewListBtn = document.getElementById('viewListBtn');
+        const viewMapBtn = document.getElementById('viewMapBtn');
+        const resultCount = document.getElementById('resultCount');
+        const emptyState = document.getElementById('emptyState');
+
+        // ==========================================
+        // 3. 필터 버튼 렌더링
+        // ==========================================
+        function renderFilterBars() {
+            // 1) 권역별 빠른 선택 칩 (전체 / 원도심권 / 중부권 / 동부산권 / 서부산·북부)
+            regionQuickBar.innerHTML = Object.keys(REGION_GROUPS).map(region => {
+                const active = selectedRegion === region && selectedArea === '전체';
+                return `
+                    <button type="button" data-region="${region}" class="region-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${
+                        active
+                            ? 'bg-[#005F73] text-white shadow-xs'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }">
+                        ${region === '전체' ? '🗺️ 전체' : region}
+                    </button>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.region-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedRegion = btn.dataset.region;
+                    selectedArea = '전체';
+                    renderFilterBars();
+                    renderRestaurants();
+                });
+            });
+
+            // 2) 구·군 바로 선택 드롭다운 (각 구·군별 식당 개수 함께 표시)
+            areaSelectDropdown.innerHTML = AREAS.map(area => {
+                const count = area === '전체'
+                    ? BUSAN_SPOTS.length
+                    : BUSAN_SPOTS.filter(s => s.area === area).length;
+                const label = area === '전체' ? `구·군 직접 선택 (${count})` : `${area} (${count}곳)`;
+                return `<option value="${area}" ${selectedArea === area ? 'selected' : ''}>${label}</option>`;
+            }).join('');
+
+            // 3) 펼쳐보기 16개 구·군 콤팩트 그리드
+            areaFilterBar.classList.toggle('hidden', !isAreaGridOpen);
+            toggleAllAreasBtn.textContent = isAreaGridOpen ? '▴ 구·군 목록 접기' : '▾ 16개 구·군 한눈에 보기';
+
+            areaFilterBar.innerHTML = AREAS.map(area => {
+                const active = selectedArea === area && (area !== '전체' || selectedRegion === '전체');
+                return `
+                    <button type="button" data-area="${area}" class="area-btn px-2 py-1.5 rounded-xl text-xs font-bold text-center cursor-pointer transition ${
+                        active
+                            ? 'bg-[#005F73] text-white shadow-xs'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }">
+                        ${area === '전체' ? '부산 전체' : area}
+                    </button>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.area-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedArea = btn.dataset.area;
+                    if (selectedArea === '전체') selectedRegion = '전체';
+                    renderFilterBars();
+                    renderRestaurants();
+                });
+            });
+
+            // 1인 식사 예산 필터 버튼
+            budgetStatusLabel.textContent = selectedMaxBudget === Infinity
+                ? '제한 없음'
+                : `1인 ${selectedMaxBudget.toLocaleString()}원 이내`;
+
+            budgetFilterBar.innerHTML = BUDGET_OPTIONS.map(opt => {
+                const active = selectedMaxBudget === opt.maxPrice;
+                return `
+                    <button type="button" data-budget="${opt.maxPrice}" class="budget-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer transition ${
+                        active
+                            ? 'bg-[#005F73] text-white border-[#005F73] shadow-xs'
+                            : 'bg-[#F4EBD9]/60 text-[#005F73] border-[#005F73]/20 hover:bg-[#F4EBD9]'
+                    }">
+                        ${opt.label}
+                    </button>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.budget-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = btn.dataset.budget;
+                    selectedMaxBudget = val === 'Infinity' ? Infinity : Number(val);
+                    renderFilterBars();
+                    renderRestaurants();
+                });
+            });
+
+            // 로컬 시그널 토글 칩
+            signalFilterBar.innerHTML = SIGNALS.map(sig => {
+                const active = selectedSignals.has(sig);
+                return `
+                    <button type="button" data-signal="${sig}" class="signal-btn px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition ${
+                        active
+                            ? 'bg-[#FF6B35] text-white border-[#FF6B35] shadow-xs'
+                            : 'bg-white text-slate-600 border-slate-200 hover:border-[#00A8E8]'
+                    }">
+                        ${active ? '✔ ' : '+ '}${sig}
+                    </button>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.signal-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const sig = btn.dataset.signal;
+                    if (selectedSignals.has(sig)) {
+                        selectedSignals.delete(sig);
+                    } else {
+                        selectedSignals.add(sig);
+                    }
+                    renderFilterBars();
+                    renderRestaurants();
+                });
+            });
+        }
+
+        // ==========================================
+        // 4. 맛집 카드 필터링 및 렌더링
+        // ==========================================
+        function renderRestaurants() {
+            const q = searchQuery.trim().toLowerCase();
+
+            let filtered = BUSAN_SPOTS.filter(spot => {
+                const matchArea = selectedArea !== '전체'
+                    ? spot.area === selectedArea
+                    : (selectedRegion === '전체' || REGION_GROUPS[selectedRegion].includes(spot.area));
+                const matchBudget = spot.price <= selectedMaxBudget;
+                const matchSignals = Array.from(selectedSignals).every(sig => spot.signals.includes(sig));
+                const matchQuery = !q ||
+                    spot.name.toLowerCase().includes(q) ||
+                    spot.area.toLowerCase().includes(q) ||
+                    (spot.dong && spot.dong.toLowerCase().includes(q)) ||
+                    spot.category.toLowerCase().includes(q) ||
+                    spot.review.toLowerCase().includes(q) ||
+                    spot.reactionKeywords.some(k => k.toLowerCase().includes(q)) ||
+                    spot.signals.some(s => s.toLowerCase().includes(q));
+                return matchArea && matchBudget && matchSignals && matchQuery;
+            });
+
+            // 정렬 (재방문율 / 손님 반응 / 업력 / 가격)
+            filtered.sort((a, b) => {
+                if (sortBy === 'revisit') return b.revisitRate - a.revisitRate;
+                if (sortBy === 'reaction') return (b.positiveRate * b.reviewCount) - (a.positiveRate * a.reviewCount);
+                if (sortBy === 'years') return b.years - a.years;
+                if (sortBy === 'price') return a.price - b.price;
+                return 0;
+            });
+
+            resultCount.textContent = filtered.length;
+
+            // 지도 핀 동기화
+            renderMapPins(filtered);
+
+            if (filtered.length === 0) {
+                restaurantGrid.innerHTML = '';
+                busanMapSection.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            if (viewMode === 'map') {
+                busanMapSection.classList.remove('hidden');
+                restaurantGrid.classList.add('hidden');
+            } else {
+                busanMapSection.classList.add('hidden');
+                restaurantGrid.classList.remove('hidden');
+            }
+            restaurantGrid.innerHTML = filtered.map(spot => `
+                <article data-id="${spot.id}" class="spot-card card-hover bg-white rounded-3xl p-5 shadow-md border border-slate-100 flex flex-col justify-between cursor-pointer">
+                    <div class="space-y-3">
+                        <!-- 상단 권역 & 영수증 재방문율 -->
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="bg-[#F4EBD9] text-[#005F73] text-xs font-extrabold px-2.5 py-1 rounded-lg">
+                                📍 ${spot.area} · ${spot.dong} (${spot.years}년)
+                            </span>
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold px-2.5 py-1 rounded-full">
+                                🔁 재방문율 ${spot.revisitRate}% · 👍 ${spot.positiveRate}%
+                            </span>
+                        </div>
+
+                        <!-- 가게명 & 대표 메뉴 -->
+                        <div class="flex items-start gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-[#00A8E8]/10 flex items-center justify-center text-2xl shrink-0">
+                                ${spot.emoji}
+                            </div>
+                            <div>
+                                <h3 class="font-title text-xl text-[#1E293B] leading-snug">${spot.name}</h3>
+                                <p class="text-xs font-bold text-[#FF6B35] mt-0.5">
+                                    ${spot.category} · 약 ${spot.price.toLocaleString()}원
+                                    ${selectedMaxBudget !== Infinity ? `<span class="ml-1 bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-md text-[10px]">💰 예산 내 여유 ${(selectedMaxBudget - spot.price).toLocaleString()}원</span>` : ''}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 실방문 손님 주요 반응 키워드 -->
+                        <div class="flex flex-wrap gap-1.5">
+                            ${spot.reactionKeywords.map(kw => `
+                                <span class="text-[11px] font-bold bg-[#00A8E8]/10 text-[#005F73] px-2.5 py-0.5 rounded-lg">
+                                    💬 ${kw}
+                                </span>
+                            `).join('')}
+                        </div>
+
+                        <!-- 현지인 한줄평 요약 -->
+                        <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                            "${spot.review}"
+                        </p>
+
+                        <!-- 검증 시그널 태그 -->
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                            ${spot.signals.map(s => `
+                                <span class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">
+                                    #${s}
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#005F73]">
+                        <span>🚇 ${spot.station} (${spot.walkTime})</span>
+                        <span class="text-[#FF6B35]">약도·상세보기 →</span>
+                    </div>
+                </article>
+            `).join('');
+
+            document.querySelectorAll('.spot-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const id = Number(card.dataset.id);
+                    openSpotModal(id);
+                });
+            });
+        }
+
+        // ==========================================
+        // 4-1. 인터랙티브 부산 지도 핀 렌더링
+        // ==========================================
+        function renderMapPins(filteredSpots) {
+            if (!mapPinsLayer) return;
+
+            if (filteredSpots.length > 0 && !filteredSpots.some(s => s.id === activeMapSpotId)) {
+                activeMapSpotId = filteredSpots[0].id;
+            }
+
+            mapPinsLayer.innerHTML = filteredSpots.map(spot => {
+                const isSelected = spot.id === activeMapSpotId;
+                return `
+                    <button type="button" data-pin-id="${spot.id}"
+                        style="left: ${spot.mapX}%; top: ${spot.mapY}%;"
+                        class="map-pin-btn -translate-x-1/2 -translate-y-full absolute group cursor-pointer transition-transform ${isSelected ? 'z-20 scale-110' : 'z-10 hover:scale-105'}">
+                        <div class="flex flex-col items-center">
+                            <div class="px-2 py-1 rounded-xl shadow-md border-2 text-[11px] font-extrabold whitespace-nowrap flex items-center gap-1 ${
+                                isSelected
+                                    ? 'bg-[#FF6B35] text-white border-white'
+                                    : 'bg-white text-[#005F73] border-[#005F73]'
+                            }">
+                                <span>${spot.emoji}</span>
+                                <span>${spot.name.split(' ')[0]}</span>
+                                <span class="text-[10px] opacity-90">재방문 ${spot.revisitRate}%</span>
+                            </div>
+                            <div class="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[8px] ${
+                                isSelected ? 'border-t-[#FF6B35]' : 'border-t-[#005F73]'
+                            }"></div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.map-pin-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeMapSpotId = Number(btn.dataset.pinId);
+                    renderMapPins(filteredSpots);
+                });
+            });
+
+            const selectedSpot = filteredSpots.find(s => s.id === activeMapSpotId);
+            if (selectedSpot) {
+                mapSelectedCard.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="bg-[#005F73] text-white text-[11px] font-bold px-2 py-0.5 rounded-md">${selectedSpot.area}</span>
+                            <h3 class="font-title text-lg text-[#1E293B]">${selectedSpot.emoji} ${selectedSpot.name}</h3>
+                            <span class="text-xs font-extrabold text-[#FF6B35]">🔁 재방문 ${selectedSpot.revisitRate}% · 👍 만족 ${selectedSpot.positiveRate}%</span>
+                        </div>
+                        <p class="text-xs text-slate-700 font-bold">
+                            🚇 ${selectedSpot.station} (${selectedSpot.walkTime}) · 📍 ${selectedSpot.addressHint}
+                        </p>
+                    </div>
+                    <button type="button" id="mapOpenDetailBtn" class="shrink-0 bg-[#FF6B35] hover:bg-[#E8501A] text-white font-title text-sm px-4 py-2.5 rounded-xl shadow cursor-pointer transition">
+                        약도 · 길찾기 열기 →
+                    </button>
+                `;
+                document.getElementById('mapOpenDetailBtn').addEventListener('click', () => {
+                    openSpotModal(selectedSpot.id);
+                });
+            }
+        }
+
+        // 리스트 / 지도 전환 버튼 이벤트
+        viewListBtn.addEventListener('click', () => {
+            viewMode = 'list';
+            viewListBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[#005F73] text-white cursor-pointer transition';
+            viewMapBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-[#005F73] cursor-pointer transition';
+            renderRestaurants();
+        });
+
+        viewMapBtn.addEventListener('click', () => {
+            viewMode = 'map';
+            viewMapBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[#005F73] text-white cursor-pointer transition';
+            viewListBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-[#005F73] cursor-pointer transition';
+            renderRestaurants();
+        });
+
+        // ==========================================
+        // 5. 상세 모달 & 리뷰 광고성 판독기 로직
+        // ==========================================
+        const detailModal = document.getElementById('detailModal');
+        const analyzerModal = document.getElementById('analyzerModal');
+
+        function openSpotModal(id) {
+            const spot = BUSAN_SPOTS.find(s => s.id === id);
+            if (!spot) return;
+            currentSpot = spot;
+
+            document.getElementById('modalAreaBadge').textContent = `📍 부산 ${spot.area} ${spot.dong} · 업력 ${spot.years}년`;
+            document.getElementById('modalTitle').textContent = `${spot.emoji} ${spot.name}`;
+            document.getElementById('modalMenu').textContent = `${spot.category} · 1인 평균 ${spot.price.toLocaleString()}원`;
+            document.getElementById('modalRevisitRate').textContent = `${spot.revisitRate}%`;
+            document.getElementById('modalReactionSummary').textContent = `만족 ${spot.positiveRate}% (${spot.reviewCount}명)`;
+            document.getElementById('modalRevisitBar').style.width = `${spot.revisitRate}%`;
+            document.getElementById('modalReactionTags').innerHTML = spot.reactionKeywords.map(kw => `
+                <span class="bg-white text-[#005F73] border border-[#005F73]/20 text-[11px] font-bold px-2.5 py-1 rounded-lg">
+                    💬 ${kw}
+                </span>
+            `).join('');
+            document.getElementById('modalReview').textContent = `"${spot.review}"`;
+            document.getElementById('modalTip').textContent = spot.tip;
+
+            // 관광객 길찾기 & 미니 약도 업데이트
+            document.getElementById('modalSubwayBadge').textContent = `🚇 ${spot.station} (${spot.walkTime})`;
+            document.getElementById('svgStationLabel').textContent = spot.station;
+            document.getElementById('svgSpotLabel').textContent = spot.name;
+            document.getElementById('svgWalkLabel').textContent = `${spot.walkTime} · 골목 진입`;
+            document.getElementById('modalAddressText').textContent = `📍 ${spot.addressHint}`;
+
+            const query = encodeURIComponent(`부산 ${spot.area.split('·')[0]} ${spot.name}`);
+            document.getElementById('naverMapLink').href = `https://map.naver.com/p/search/${query}`;
+            document.getElementById('kakaoMapLink').href = `https://map.kakao.com/?q=${query}`;
+
+            document.getElementById('modalSignals').innerHTML = spot.signals.map(s => `
+                <span class="bg-[#005F73]/10 text-[#005F73] text-xs font-extrabold px-3 py-1 rounded-full">
+                    ✔ ${s}
+                </span>
+            `).join('');
+
+            detailModal.classList.remove('hidden');
+        }
+
+        document.getElementById('closeDetailModal').addEventListener('click', () => detailModal.classList.add('hidden'));
+        document.getElementById('closeDetailBottomBtn').addEventListener('click', () => detailModal.classList.add('hidden'));
+
+        // 맛집 정보 복사
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2400);
+        }
+
+        document.getElementById('copySpotBtn').addEventListener('click', () => {
+            if (!currentSpot) return;
+            const text = `[찐부산 노포 탐지기 추천]\n🏠 ${currentSpot.name} (${currentSpot.area})\n🍲 메뉴: ${currentSpot.category} (약 ${currentSpot.price.toLocaleString()}원)\n🔁 영수증 재방문율: ${currentSpot.revisitRate}% (손님 만족 ${currentSpot.positiveRate}%)\n💡 주문 꿀팁: ${currentSpot.tip}\n📍 위치: ${currentSpot.addressHint}`;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('✅ 로컬 맛집 카드 정보가 복사되었습니다!');
+            } catch (e) {}
+            document.body.removeChild(ta);
+        });
+
+        // 리뷰 광고성 판독기 모달 제어
+        document.getElementById('openAnalyzerBtn').addEventListener('click', () => {
+            analyzerModal.classList.remove('hidden');
+        });
+        document.getElementById('closeAnalyzerModal').addEventListener('click', () => {
+            analyzerModal.classList.add('hidden');
+        });
+
+        const reviewAnalyzeInput = document.getElementById('reviewAnalyzeInput');
+        document.getElementById('sampleAdBtn').addEventListener('click', () => {
+            reviewAnalyzeInput.value = '업체로부터 소정의 원고료와 식사를 제공받아 작성했습니다. 인스타 감성 인생맛집! 재방문 의사 200% #서면핫플 #부산맛집추천 #협찬';
+        });
+        document.getElementById('sampleLocalBtn').addEventListener('click', () => {
+            reviewAnalyzeInput.value = '점심시간에 택시기사님들이 줄 서서 드시길래 들어갔어요. 카드 영수증 인증합니다. 다대기 빼고 새우젓만 넣으니 국물이 진짜 진하고 깍두기가 잘 익었네요.';
+        });
+
+        document.getElementById('runAnalyzeBtn').addEventListener('click', () => {
+            const text = reviewAnalyzeInput.value.trim();
+            if (!text) {
+                showToast('⚠️ 분석할 리뷰 문구를 먼저 입력해 주세요!');
+                return;
+            }
+
+            const adKeywords = ['협찬', '원고료', '제공받아', '체험단', '소정의', '인스타 감성', '핫플', '무료로'];
+            const localKeywords = ['영수증', '기사님', '단골', '노포', '새우젓', '국물', '깍두기', '할매', '재방문'];
+
+            let adHits = adKeywords.filter(k => text.includes(k));
+            let localHits = localKeywords.filter(k => text.includes(k));
+
+            let score = 70 - (adHits.length * 22) + (localHits.length * 8);
+            score = Math.max(8, Math.min(99, score));
+
+            const resultBox = document.getElementById('analyzeResultBox');
+            const verdictBadge = document.getElementById('analyzeVerdictBadge');
+            const scoreText = document.getElementById('analyzeScoreText');
+            const detailText = document.getElementById('analyzeDetailText');
+
+            resultBox.classList.remove('hidden');
+            scoreText.textContent = `${score}%`;
+
+            if (score >= 75) {
+                verdictBadge.textContent = '✅ 찐로컬 실제 후기 판정';
+                verdictBadge.className = 'font-title text-lg text-emerald-700';
+                detailText.textContent = `협찬·체험단 키워드가 발견되지 않았으며, 실제 식사 디테일(${localHits.join(', ') || '담백한 묘사'})이 포함되어 신뢰도가 매우 높습니다.`;
+            } else if (score >= 45) {
+                verdictBadge.textContent = '⚠️ 판단 보류 (일부 과장 표현)';
+                verdictBadge.className = 'font-title text-lg text-amber-700';
+                detailText.textContent = '명확한 협찬 문구는 적지만, 홍보성 해시태그나 과장된 수식어가 섞여 있어 영수증 리뷰 추가 확인을 권장합니다.';
+            } else {
+                verdictBadge.textContent = '🚨 홍보성·협찬 리뷰 의심!';
+                verdictBadge.className = 'font-title text-lg text-rose-600';
+                detailText.textContent = `감지된 홍보 시그널: [${adHits.join(', ')}]. 찐부산 노포 탐지기에서는 자동으로 노출에서 제외되는 리뷰 유형입니다.`;
+            }
+        });
+
+        // 검색, 정렬, 초기화 이벤트
+        areaSelectDropdown.addEventListener('change', (e) => {
+            selectedArea = e.target.value;
+            if (selectedArea === '전체') selectedRegion = '전체';
+            renderFilterBars();
+            renderRestaurants();
+        });
+
+        toggleAllAreasBtn.addEventListener('click', () => {
+            isAreaGridOpen = !isAreaGridOpen;
+            renderFilterBars();
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderRestaurants();
+        });
+
+        sortSelect.addEventListener('change', (e) => {
+            sortBy = e.target.value;
+            renderRestaurants();
+        });
+
+        document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+            selectedRegion = '전체';
+            selectedArea = '전체';
+            selectedMaxBudget = Infinity;
+            selectedSignals.clear();
+            searchQuery = '';
+            searchInput.value = '';
+            renderFilterBars();
+            renderRestaurants();
+        });
+
+        // 초기 실행
+        renderFilterBars();
+        renderRestaurants();
+    </script>
+</body>
+</html>
